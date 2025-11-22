@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Tone Rewriter – Enhanced</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #020617;
+      color: #e5e7eb;
+      display: flex;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+    .container {
+      width: 100%;
+      max-width: 760px;
+      background: #020617;
+      padding: 28px 24px 24px;
+      border-radius: 18px;
+      box-shadow: 0 0 40px rgba(15,23,42,0.9);
+      border: 1px solid #1f2937;
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 22px;
+      color: #f9fafb;
+    }
+    .subtitle {
+      font-size: 13px;
+      color: #9ca3af;
+      margin-bottom: 12px;
+    }
+    label {
+      display: block;
+      margin-top: 16px;
+      margin-bottom: 4px;
+      font-size: 13px;
+      color: #9ca3af;
+    }
+    textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #374151;
+      background: #020617;
+      color: #e5e7eb;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+    textarea {
+      min-height: 130px;
+      resize: vertical;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .row > * {
+      flex: 1;
+      min-width: 140px;
+    }
+    button {
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: none;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary {
+      background: #4f46e5;
+      color: white;
+    }
+    .btn-primary:hover {
+      background: #4338ca;
+    }
+    .btn-secondary {
+      background: #0f172a;
+      color: #e5e7eb;
+      border: 1px solid #334155;
+    }
+    .btn-secondary:hover {
+      background: #020617;
+    }
+    .actions {
+      margin-top: 16px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .output {
+      margin-top: 18px;
+      padding: 12px;
+      background: #020617;
+      border-radius: 10px;
+      border: 1px solid #1f2937;
+      white-space: pre-wrap;
+      display: none;
+      font-size: 14px;
+    }
+    .badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid #1f2937;
+      color: #9ca3af;
+    }
+    .error {
+      margin-top: 10px;
+      color: #f97373;
+      font-size: 13px;
+      white-space: pre-wrap;
+    }
+    .footer {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 11px;
+      color: #6b7280;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>AI Tone Rewriter</h1>
+    <div class="subtitle">Paste any text, pick a tone, and get a clean rewrite powered by n8n + GPT.</div>
+
+    <label for="inputText">Input text</label>
+    <textarea id="inputText" placeholder="Paste the text you want to rewrite..."></textarea>
+
+    <div class="row">
+      <div>
+        <label for="tone">Tone preset</label>
+        <select id="tone">
+          <option value="professional">Professional</option>
+          <option value="friendly">Friendly</option>
+          <option value="casual">Casual</option>
+          <option value="executive">Executive</option>
+          <option value="empathetic">Empathetic</option>
+          <option value="assertive">Assertive</option>
+          <option value="apologetic">Apologetic</option>
+          <option value="legal">Legal / Formal</option>
+          <option value="marketing">Marketing / Persuasive</option>
+          <option value="customer support">Customer Support</option>
+          <option value="technical">Technical</option>
+          <option value="academic">Academic</option>
+          <option value="HR">HR / People Ops</option>
+          <option value="recruiter">Recruiter Outreach</option>
+          <option value="salesy">Salesy</option>
+          <option value="urgent">Urgent</option>
+          <option value="polite">Polite</option>
+          <option value="direct">Direct / No-nonsense</option>
+          <option value="sarcastic">Sarcastic</option>
+          <option value="unprofessional">Unprofessional (for fun)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="badges">
+      <div class="badge">20 tone presets</div>
+      <div class="badge">Copy output in 1 click</div>
+      <div class="badge">Ready for Vercel static hosting</div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-primary" onclick="rewrite()">
+        ✨ Rewrite Text
+      </button>
+      <button class="btn-secondary" onclick="copyOutput()">
+        📋 Copy Output
+      </button>
+      <button class="btn-secondary" onclick="clearAll()">
+        🧹 Clear
+      </button>
+    </div>
+
+    <div id="error" class="error"></div>
+    <div id="output" class="output"></div>
+
+    <div class="footer">
+      Built by Rayan Mehio · AI Automation & People Ops<br/>
+      Backed by n8n workflow + OpenAI
+    </div>
+  </div>
+
+  <script>
+    async function rewrite() {
+      const text = document.getElementById("inputText").value;
+      const tone = document.getElementById("tone").value;
+
+      const errorBox = document.getElementById("error");
+      const outputBox = document.getElementById("output");
+
+      errorBox.textContent = "";
+      outputBox.style.display = "none";
+      outputBox.textContent = "";
+
+      if (!text.trim()) {
+        errorBox.textContent = "Please enter some text first.";
+        return;
+      }
+
+      try {
+        const res = await fetch("https://rayanmehiotest.app.n8n.cloud/webhook/ai-rewriter", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, tone })
+        });
+
+        const data = await res.json();
+
+        // n8n returns:
+        // { "final text": "...", "original text": "...", "tone used": "..." }
+        const final = data["final text"];
+
+        if (!final) {
+          errorBox.textContent =
+            "API did not return 'final text'. Raw response:\n" +
+            JSON.stringify(data, null, 2);
+          return;
+        }
+
+        outputBox.style.display = "block";
+        outputBox.textContent = final;
+
+      } catch (err) {
+        errorBox.textContent = "Network or fetch error: " + err.message;
+      }
+    }
+
+    async function copyOutput() {
+      const outputBox = document.getElementById("output");
+      const errorBox = document.getElementById("error");
+      const text = outputBox.textContent.trim();
+
+      errorBox.textContent = "";
+
+      if (!text) {
+        errorBox.textContent = "No output to copy yet. Rewrite something first.";
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(text);
+        errorBox.textContent = "✅ Output copied to clipboard.";
+      } catch (err) {
+        errorBox.textContent = "Could not copy to clipboard: " + err.message;
+      }
+    }
+
+    function clearAll() {
+      document.getElementById("inputText").value = "";
+      document.getElementById("output").textContent = "";
+      document.getElementById("output").style.display = "none";
+      document.getElementById("error").textContent = "";
+    }
+  </script>
+</body>
+</html>
